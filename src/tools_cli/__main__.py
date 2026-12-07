@@ -4,8 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
-from adb_status import device_counts
-from sku_report import sanitize_offers, validate_skus
+from .adb_status import device_counts
+from .sku_report import sanitize_offers, validate_skus
 
 MAX_REPORT_BYTES = 1024 * 1024
 
@@ -48,7 +48,10 @@ def read_report(path: Path, skus: list[str], *, mode: str | None = None) -> dict
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Portable Android diagnostics and offline SKU reports.")
+    parser = argparse.ArgumentParser(
+        prog="python -m tools_cli",
+        description="Portable Android diagnostics and offline SKU reports.",
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     devices = commands.add_parser("devices", help="summarize ADB transport states")
     devices.add_argument("--adb", metavar="PATH", help="ADB executable to use")

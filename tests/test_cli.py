@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -9,14 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def run(*args, cwd=ROOT):
     return subprocess.run(
-        [str(ROOT / "scripts/run.sh"), *args],
+        [sys.executable, "-m", "tools_cli", *args],
         cwd=cwd, capture_output=True, text=True, timeout=15,
     )
 
 
 class CliTests(unittest.TestCase):
     def test_offline_report_uses_current_directory_and_filters_private_fields(self):
-        rows = json.loads((ROOT / "docs/sample-offers.json").read_text())
+        rows = json.loads((ROOT / "assets/sample-offers.json").read_text())
         rows[0]["purchaseToken"] = "PRIVATE_PURCHASE_TOKEN"
         with tempfile.TemporaryDirectory(prefix="local reports ") as directory:
             path = Path(directory) / "offer report.json"
@@ -38,7 +39,7 @@ class CliTests(unittest.TestCase):
         for mode, prices in (("pro", ["0", "1990000"]), ("ultra", ["5990000"])):
             with self.subTest(mode=mode):
                 sku = f"g1.example.{mode}"
-                result = run(mode, f"docs/sample-{mode}.json", "--sku", sku)
+                result = run(mode, f"assets/sample-{mode}.json", "--sku", sku)
 
                 self.assertEqual(result.returncode, 0, result.stderr)
                 report = json.loads(result.stdout)
@@ -54,14 +55,14 @@ class CliTests(unittest.TestCase):
     def test_mode_rejects_a_report_for_the_other_plan(self):
         for command, report_mode in (("pro", "ultra"), ("ultra", "pro")):
             with self.subTest(command=command):
-                result = run(command, f"docs/sample-{report_mode}.json", "--sku", "g1.example")
+                result = run(command, f"assets/sample-{report_mode}.json", "--sku", "g1.example")
 
                 self.assertEqual(result.returncode, 1)
                 self.assertIn(f"requires a report marked {command!r}", result.stderr)
                 self.assertEqual(result.stdout, "")
 
     def test_invalid_first_phase_does_not_promote_renewal(self):
-        report = json.loads((ROOT / "docs/sample-pro.json").read_text())
+        report = json.loads((ROOT / "assets/sample-pro.json").read_text())
         del report["items"][0]["phases"][0]["currency"]
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "pro.json"
@@ -87,10 +88,13 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             adb = Path(directory) / "fake adb"
             adb.write_text(
-                "#!/bin/sh\n"
-                '[ "$1" = devices ] || exit 1\n'
-                "printf '%s\\n' 'List of devices attached' 'serial-device device' "
-                "'serial-auth unauthorized' 'serial-offline offline' 'serial-other recovery'\n"
+                "#!/usr/bin/env python3\n"
+                "import sys\n"
+                'if sys.argv[1:] != ["devices"]:\n'
+                "    raise SystemExit(1)\n"
+                'print("List of devices attached", "serial-device device", '
+                '"serial-auth unauthorized", "serial-offline offline", '
+                '"serial-other recovery", sep="\\n")\n'
             )
             adb.chmod(0o755)
             result = run("devices", "--adb", str(adb))

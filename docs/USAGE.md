@@ -1,49 +1,107 @@
-# Chạy trên macOS và Linux
+# Cài đặt và chạy trên macOS và Linux
 
-Dùng Python 3.10 trở lên. Launcher chạy với `sh` có sẵn trên cả hai hệ điều hành và giữ đường dẫn báo cáo tương đối theo thư mục hiện tại. Có thể đặt `PYTHON` trỏ đến một Python khác.
+## 1. Chuẩn bị
 
-## Kiểm tra kết nối Android
-
-Cài [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) cho hệ điều hành của bạn. Thêm thư mục chứa `adb` vào `PATH` hoặc truyền đường dẫn đầy đủ. Kết nối thiết bị của bạn, bật USB debugging và xác nhận yêu cầu cấp quyền trên thiết bị.
-
-```sh
-./scripts/run.sh devices
-./scripts/run.sh devices --adb /path/to/platform-tools/adb
-```
-
-Lệnh đếm số kết nối online, unauthorized, offline và các trạng thái khác. Kết quả chỉ chứa số lượng. Nó dựa trên `adb devices`, có thể khởi động ADB server cục bộ khi cần.
-
-## Đọc báo cáo Pro hoặc Ultra
-
-```sh
-./scripts/run.sh pro docs/sample-pro.json --sku g1.example.pro
-./scripts/run.sh ultra docs/sample-ultra.json --sku g1.example.ultra
-```
-
-Mỗi báo cáo có trường `mode` và mảng `items`. CLI báo lỗi nếu `mode` của tệp khác lệnh đã chọn. Trường này do nguồn báo cáo khai báo. Nó dùng để kiểm tra người dùng đã chọn đúng loại báo cáo. Các SKU và giá trong hai tệp mẫu là dữ liệu giả lập.
-
-Dùng `offers` cho tệp định dạng chung, gồm mảng JSON theo [mẫu](sample-offers.json) hoặc đối tượng có mảng `items`.
-
-```sh
-./scripts/run.sh offers docs/sample-offers.json --sku g1.example
-```
-
-Tệp tối đa 1 MiB. Lặp lại `--sku` để chọn tối đa 10 product ID. Giá dùng đơn vị micros, trong đó 1.000.000 micros tương đương một đơn vị tiền tệ.
-
-## Phạm vi port và refactor
-
-| Phần | Trạng thái |
+| Thành phần | Khi cần |
 | --- | --- |
-| Kiểm tra kết nối ADB | Dùng chung launcher macOS/Linux và trả số lượng theo trạng thái |
-| Đọc báo cáo Pro và Ultra | Dùng chung bộ lọc SKU, base plan, offer ID và các kỳ giá, giữ thứ tự kỳ giá và bỏ mục có kỳ giá lỗi |
-| Xác minh tài khoản, điều kiện hưởng ưu đãi và kích hoạt | Kết quả offline luôn ghi các trạng thái này là chưa xác minh |
-| Truy vấn Google Play trực tiếp, hook Billing, ghép ưu đãi Pro và đổi gói Ultra qua checkout | Ngoài phạm vi chuyển đổi |
+| Python 3.10 trở lên | Mọi lệnh. `uv` có thể lấy bản Python được yêu cầu khi tạo môi trường. |
+| `uv` | Để tạo `.venv` và cài package theo hướng dẫn bên dưới. |
+| Android SDK Platform-Tools | Chỉ dùng ADB để chạy `devices`. |
 
-## Kiểm thử
+Cài [uv theo hướng dẫn Astral](https://docs.astral.sh/uv/getting-started/installation/). Trên macOS và Linux có thể dùng trình cài chính thức dưới đây. Nếu terminal chưa tìm thấy `uv` sau khi cài, mở terminal mới và kiểm tra lại.
 
 ```sh
-sh -n scripts/run.sh
-python3 -m unittest discover -s tests
+curl -LsSf https://astral.sh/uv/install.sh | sh
+uv --version
 ```
 
-Kiểm thử dùng báo cáo tổng hợp và ADB giả lập. Xem [ghi công upstream](THIRD_PARTY_NOTICES.md).
+## 2. Tạo môi trường và cài package
+
+Từ thư mục gốc của bản checkout:
+
+```sh
+uv venv --python 3.12
+uv pip install --python .venv/bin/python -e .
+.venv/bin/python --version
+.venv/bin/python -m tools_cli --help
+```
+
+Có thể thay `3.12` bằng bản Python đang dùng, miễn là từ 3.10 trở lên. Lệnh cài đọc `pyproject.toml` và chuẩn bị `setuptools` để dựng package. CLI dùng thư viện chuẩn khi chạy. Chế độ editable (`-e`) cập nhật ngay khi sửa mã trong `src/tools_cli/`.
+
+Để gọi module bằng `python` trong phiên terminal hiện tại:
+
+```sh
+source .venv/bin/activate
+python -m tools_cli --help
+```
+
+Nếu dùng Python và pip sẵn có, có thể tạo môi trường và cài bằng:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -e .
+.venv/bin/python -m tools_cli --help
+```
+
+Nếu bản phân phối Linux báo thiếu `venv` hoặc `ensurepip`, cài gói `venv` tương ứng với Python hệ thống. Trên Ubuntu/Debian với Python mặc định, dùng `sudo apt install python3-venv`.
+
+## 3. Chạy mode Pro hoặc Ultra
+
+```sh
+.venv/bin/python -m tools_cli pro assets/sample-pro.json --sku g1.example.pro
+.venv/bin/python -m tools_cli ultra assets/sample-ultra.json --sku g1.example.ultra
+```
+
+Thay đường dẫn mẫu bằng tệp JSON của bạn. Đường dẫn tương đối tính từ thư mục hiện tại. Dùng dấu ngoặc kép nếu đường dẫn có khoảng trắng. Có thể lặp `--sku` để chọn tối đa 10 product ID. ID bắt đầu bằng `g1.` và phần sau dùng chữ thường, số, dấu chấm, gạch dưới hoặc gạch ngang.
+
+### Định dạng báo cáo
+
+Xem [mẫu Pro](../assets/sample-pro.json) và [mẫu Ultra](../assets/sample-ultra.json). SKU và giá trong hai mẫu là dữ liệu giả lập.
+
+| Trường | Ý nghĩa |
+| --- | --- |
+| `mode` | Giá trị `pro` hoặc `ultra` do nguồn báo cáo khai báo. Lệnh từ chối tệp có mode khác lệnh đã chọn. |
+| `items` | Mảng các mục ưu đãi. Mỗi mục có `sku`, `base_plan_id` và mảng `phases`. `offer_id` có thể bỏ trống cho base plan. |
+| `phases` | Các kỳ giá theo đúng thứ tự áp dụng. Mỗi kỳ cần `price_amount_micros`, `currency` như `USD` và `billing_period` như `P1M`. Có thể thêm `billing_cycle_count` và `recurrence_mode`. |
+| `no_offer_skus` | Mảng tùy chọn ghi SKU mà nguồn báo cáo đã quan sát nhưng không có ưu đãi. |
+| `truncated` | Đặt `true` nếu dữ liệu đã bị cắt trước khi đưa vào CLI. |
+
+Mỗi tệp tối đa 1 MiB. CLI đọc tối đa 100 mục đầu tiên và chấp nhận từ 1 đến 12 kỳ giá mỗi mục. Giá dùng đơn vị micros, nên `1990000` với `USD` là 1,99 USD. `P1M` là một tháng. CLI giữ nguyên thứ tự kỳ giá và bỏ cả mục nếu một kỳ giá sai định dạng.
+
+Với tệp cũ ở dạng mảng JSON hoặc đối tượng có `items`, dùng lệnh chung:
+
+```sh
+.venv/bin/python -m tools_cli offers assets/sample-offers.json --sku g1.example
+```
+
+### Đọc kết quả
+
+| `status` | Ý nghĩa |
+| --- | --- |
+| `observed` | Có ít nhất một mục hợp lệ khớp SKU được yêu cầu. |
+| `unusable_metadata` | Có dữ liệu cho SKU nhưng bộ kiểm tra loại dữ liệu đó. |
+| `no_offers` | Báo cáo ghi nhận SKU không có ưu đãi. |
+| `not_returned` | Không thấy SKU được chọn trong dữ liệu đã đọc. |
+
+Kiểm tra thêm `missing_skus`, `no_offer_skus`, `unusable_skus` và `truncated` khi đọc nhiều SKU cùng lúc. Đọc thành công trả mã thoát `0`, kể cả khi báo cáo không có ưu đãi hợp lệ. Lỗi đọc tệp hoặc sai mode trả `1`. Sai cú pháp lệnh trả `2`. Ba cờ về tài khoản, điều kiện hưởng ưu đãi và gói đang hoạt động luôn là `false` vì đây là dữ liệu offline. Phạm vi module là đọc báo cáo và chẩn đoán ADB.
+
+## 4. Cài và kiểm tra ADB
+
+1. Tải bản **Mac** hoặc **Linux** tại [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) và giải nén. Nếu đã có Android Studio, cài **Android SDK Platform-Tools** từ SDK Manager.
+2. Bật **USB debugging** trên thiết bị Android mà bạn quản lý. Kết nối USB, mở khóa thiết bị và chấp nhận hộp thoại cấp quyền.
+3. Chạy một trong hai lệnh sau:
+
+```sh
+.venv/bin/python -m tools_cli devices --adb "/path/to/platform-tools/adb"
+.venv/bin/python -m tools_cli devices
+```
+
+Lệnh thứ hai dùng `adb` từ `PATH`. Kết quả có các bộ đếm `online`, `unauthorized`, `offline` và `other`. Nếu có `unauthorized`, mở khóa thiết bị và kiểm tra hộp thoại cấp quyền. Nếu tất cả bằng 0, kiểm tra cáp USB có hỗ trợ dữ liệu và đã bật USB debugging. `adb devices` có thể tự khởi động ADB server cục bộ.
+
+## 5. Kiểm thử
+
+```sh
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+Kiểm thử dùng JSON tổng hợp và executable ADB giả lập viết bằng Python. CI cài package rồi gọi `python -m tools_cli` trên Ubuntu và macOS với Python 3.10. Xem [ghi công upstream](THIRD_PARTY_NOTICES.md).
