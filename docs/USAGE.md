@@ -23,7 +23,7 @@ Từ thư mục gốc của bản checkout:
 
 ```sh
 ./setup.sh
-.venv/bin/python -m tools_cli --help
+.venv/bin/python main.py --help
 ```
 
 Script dùng `uv` đã có hoặc tải trình cài chính thức của Astral bằng `curl`. Bản uv tải tự động nằm trong `.tools/uv/` và không sửa cấu hình shell. Setup dùng Python 3.12 cho môi trường mới theo mặc định. Để chọn phiên bản khác, ví dụ Python 3.10, chạy `TOOLS_PYTHON=3.10 ./setup.sh`. Khi chạy lại, script dùng môi trường hiện có và cài lại package nếu cần.
@@ -36,24 +36,26 @@ Từ thư mục gốc của bản checkout:
 uv venv --python 3.12
 uv pip install --python .venv/bin/python -e .
 .venv/bin/python --version
-.venv/bin/python -m tools_cli --help
+.venv/bin/python main.py --help
 ```
 
-Có thể thay `3.12` bằng bản Python đang dùng, miễn là từ 3.10 trở lên. Lệnh cài đọc `pyproject.toml` và chuẩn bị `setuptools` để dựng package. CLI dùng thư viện chuẩn khi chạy. Chế độ editable (`-e`) cập nhật ngay khi sửa mã trong `src/tools_cli/`.
+Có thể thay `3.12` bằng bản Python đang dùng, miễn là từ 3.10 trở lên. Lệnh cài đọc `pyproject.toml` và chuẩn bị `setuptools` để dựng package. CLI dùng thư viện chuẩn khi chạy. Chế độ editable (`-e`) cập nhật ngay khi sửa mã trong `src/tools_core/`.
 
-Để gọi module bằng `python` trong phiên terminal hiện tại:
+Để dùng `python` trong phiên terminal hiện tại, kích hoạt môi trường rồi chạy từ repo:
 
 ```sh
 source .venv/bin/activate
-python -m tools_cli --help
+python main.py --help
 ```
+
+Sau khi cài, cũng có thể gọi `python -m main` bằng Python của môi trường từ thư mục khác. Mọi đường dẫn JSON tương đối vẫn tính theo thư mục hiện tại.
 
 Nếu dùng Python và pip sẵn có, có thể tạo môi trường và cài bằng:
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -e .
-.venv/bin/python -m tools_cli --help
+.venv/bin/python main.py --help
 ```
 
 Nếu bản phân phối Linux báo thiếu `venv` hoặc `ensurepip`, cài gói `venv` tương ứng với Python hệ thống. Trên Ubuntu/Debian với Python mặc định, dùng `sudo apt install python3-venv`.
@@ -61,8 +63,8 @@ Nếu bản phân phối Linux báo thiếu `venv` hoặc `ensurepip`, cài gói
 ## 3. Chạy mode Pro hoặc Ultra
 
 ```sh
-.venv/bin/python -m tools_cli pro assets/sample-pro.json --sku g1.example.pro
-.venv/bin/python -m tools_cli ultra assets/sample-ultra.json --sku g1.example.ultra
+.venv/bin/python main.py pro assets/sample-pro.json --sku g1.example.pro
+.venv/bin/python main.py ultra assets/sample-ultra.json --sku g1.example.ultra
 ```
 
 Thay đường dẫn mẫu bằng tệp JSON của bạn. Đường dẫn tương đối tính từ thư mục hiện tại. Dùng dấu ngoặc kép nếu đường dẫn có khoảng trắng. Có thể lặp `--sku` để chọn tối đa 10 product ID. ID bắt đầu bằng `g1.` và phần sau dùng chữ thường, số, dấu chấm, gạch dưới hoặc gạch ngang.
@@ -84,7 +86,7 @@ Mỗi tệp tối đa 1 MiB. CLI đọc tối đa 100 mục đầu tiên và ch�
 Với tệp cũ ở dạng mảng JSON hoặc đối tượng có `items`, dùng lệnh chung:
 
 ```sh
-.venv/bin/python -m tools_cli offers assets/sample-offers.json --sku g1.example
+.venv/bin/python main.py offers assets/sample-offers.json --sku g1.example
 ```
 
 ### Đọc kết quả
@@ -106,7 +108,7 @@ Xem [điều khoản Android SDK](https://developer.android.com/tools/releases/p
 
 ```sh
 ./setup.sh --with-adb
-.venv/bin/python -m tools_cli devices --adb .tools/platform-tools/adb
+.venv/bin/python main.py devices --adb .tools/platform-tools/adb
 ```
 
 Tùy chọn này cần `curl` và `unzip` khi tải lần đầu. Trên Ubuntu/Debian, nếu thiếu hai công cụ này, cài bằng `sudo apt install curl unzip`. Setup tải ZIP chính thức đúng hệ điều hành và lưu vào `.tools/platform-tools/`. Bật USB debugging và cấp quyền trên thiết bị như ở mục dưới.
@@ -118,8 +120,8 @@ Tùy chọn này cần `curl` và `unzip` khi tải lần đầu. Trên Ubuntu/D
 3. Chạy một trong hai lệnh sau:
 
 ```sh
-.venv/bin/python -m tools_cli devices --adb "/path/to/platform-tools/adb"
-.venv/bin/python -m tools_cli devices
+.venv/bin/python main.py devices --adb "/path/to/platform-tools/adb"
+.venv/bin/python main.py devices
 ```
 
 Lệnh thứ hai dùng `adb` từ `PATH`. Kết quả có các bộ đếm `online`, `unauthorized`, `offline` và `other`. Nếu có `unauthorized`, mở khóa thiết bị và kiểm tra hộp thoại cấp quyền. Nếu tất cả bằng 0, kiểm tra cáp USB có hỗ trợ dữ liệu và đã bật USB debugging. `adb devices` có thể tự khởi động ADB server cục bộ.
@@ -130,4 +132,4 @@ Lệnh thứ hai dùng `adb` từ `PATH`. Kết quả có các bộ đếm `onli
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Kiểm thử dùng JSON tổng hợp và executable ADB giả lập viết bằng Python. CI cài package rồi gọi `python -m tools_cli` trên Ubuntu và macOS với Python 3.10. Xem [ghi công upstream](THIRD_PARTY_NOTICES.md).
+Kiểm thử dùng JSON tổng hợp và executable ADB giả lập viết bằng Python. CI chạy `setup.sh`, gọi `python main.py` và kiểm thử package trên Ubuntu và macOS với Python 3.10. Xem [ghi công upstream](THIRD_PARTY_NOTICES.md).

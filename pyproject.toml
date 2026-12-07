@@ -10,5 +10,9 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+py-modules = ["main"]
+packages = ["tools_core"]
+
+[tool.setuptools.package-dir]
+tools_core = "src/tools_core"

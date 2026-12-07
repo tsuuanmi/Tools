@@ -20,5 +20,5 @@ jobs:
           python -m pip install uv
           sh -n setup.sh
           TOOLS_PYTHON=3.10 ./setup.sh
-      - run: .venv/bin/python -m tools_cli --help
+      - run: .venv/bin/python main.py --help
       - run: .venv/bin/python -m unittest discover -s tests

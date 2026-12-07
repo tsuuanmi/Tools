@@ -102,6 +102,6 @@ if [ "$with_adb" = true ]; then
         mv "$work_dir/platform-tools" "$adb_dir"
     fi
     printf '%s\n' 'ADB ready. Run from the repo:' \
-        '.venv/bin/python -m tools_cli devices --adb .tools/platform-tools/adb'
+        '.venv/bin/python main.py devices --adb .tools/platform-tools/adb'
 fi
-printf '%s\n' 'Python package ready. Run from the repo:' '.venv/bin/python -m tools_cli --help'
+printf '%s\n' 'Python package ready. Run from the repo:' '.venv/bin/python main.py --help'

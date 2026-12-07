@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def run(*args, cwd=ROOT):
     return subprocess.run(
-        [sys.executable, "-m", "tools_cli", *args],
+        [sys.executable, "-m", "main", *args],
         cwd=cwd, capture_output=True, text=True, timeout=15,
     )
 
