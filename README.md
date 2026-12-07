@@ -2,17 +2,16 @@
 
 Module Python cho macOS và Linux để đọc báo cáo Google AI **Pro** và **Ultra** cục bộ, đồng thời kiểm tra kết nối ADB.
 
-## Cài nhanh với uv
+## Cài nhanh
 
-Từ thư mục gốc của repo, cài [uv](https://docs.astral.sh/uv/getting-started/installation/) rồi chạy:
+Từ thư mục gốc của repo:
 
 ```sh
-uv venv --python 3.12
-uv pip install --python .venv/bin/python -e .
+./setup.sh
 .venv/bin/python -m tools_cli --help
 ```
 
-CLI hỗ trợ Python 3.10 trở lên và dùng thư viện chuẩn. Riêng lệnh `devices` cần ADB từ Android SDK Platform-Tools.
+Setup dùng `uv` để tạo `.venv` và cài package. CLI hỗ trợ Python 3.10 trở lên và dùng thư viện chuẩn. Riêng lệnh `devices` cần ADB. Nếu muốn cài ADB trong repo, xem [điều khoản Android SDK](https://developer.android.com/tools/releases/platform-tools), rồi chạy `./setup.sh --with-adb` sau khi chấp nhận.
 
 ## Chạy thử
 

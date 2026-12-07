@@ -8,7 +8,7 @@
 | `uv` | Để tạo `.venv` và cài package theo hướng dẫn bên dưới. |
 | Android SDK Platform-Tools | Chỉ dùng ADB để chạy `devices`. |
 
-Cài [uv theo hướng dẫn Astral](https://docs.astral.sh/uv/getting-started/installation/). Trên macOS và Linux có thể dùng trình cài chính thức dưới đây. Nếu terminal chưa tìm thấy `uv` sau khi cài, mở terminal mới và kiểm tra lại.
+`setup.sh` có thể cài uv cho riêng repo. Nếu muốn cài uv để dùng chung trong terminal, xem [hướng dẫn Astral](https://docs.astral.sh/uv/getting-started/installation/) hoặc dùng trình cài chính thức dưới đây. Nếu terminal chưa tìm thấy `uv` sau khi cài, mở terminal mới và kiểm tra lại.
 
 ```sh
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -16,6 +16,19 @@ uv --version
 ```
 
 ## 2. Tạo môi trường và cài package
+
+### Dùng setup.sh
+
+Từ thư mục gốc của bản checkout:
+
+```sh
+./setup.sh
+.venv/bin/python -m tools_cli --help
+```
+
+Script dùng `uv` đã có hoặc tải trình cài chính thức của Astral bằng `curl`. Bản uv tải tự động nằm trong `.tools/uv/` và không sửa cấu hình shell. Setup dùng Python 3.12 cho môi trường mới theo mặc định. Để chọn phiên bản khác, ví dụ Python 3.10, chạy `TOOLS_PYTHON=3.10 ./setup.sh`. Khi chạy lại, script dùng môi trường hiện có và cài lại package nếu cần.
+
+### Cài thủ công với uv
 
 Từ thư mục gốc của bản checkout:
 
@@ -86,6 +99,19 @@ Với tệp cũ ở dạng mảng JSON hoặc đối tượng có `items`, dùng
 Kiểm tra thêm `missing_skus`, `no_offer_skus`, `unusable_skus` và `truncated` khi đọc nhiều SKU cùng lúc. Đọc thành công trả mã thoát `0`, kể cả khi báo cáo không có ưu đãi hợp lệ. Lỗi đọc tệp hoặc sai mode trả `1`. Sai cú pháp lệnh trả `2`. Ba cờ về tài khoản, điều kiện hưởng ưu đãi và gói đang hoạt động luôn là `false` vì đây là dữ liệu offline. Phạm vi module là đọc báo cáo và chẩn đoán ADB.
 
 ## 4. Cài và kiểm tra ADB
+
+### Cài trong repo
+
+Xem [điều khoản Android SDK](https://developer.android.com/tools/releases/platform-tools) trước. Sau khi chấp nhận, chạy:
+
+```sh
+./setup.sh --with-adb
+.venv/bin/python -m tools_cli devices --adb .tools/platform-tools/adb
+```
+
+Tùy chọn này cần `curl` và `unzip` khi tải lần đầu. Trên Ubuntu/Debian, nếu thiếu hai công cụ này, cài bằng `sudo apt install curl unzip`. Setup tải ZIP chính thức đúng hệ điều hành và lưu vào `.tools/platform-tools/`. Bật USB debugging và cấp quyền trên thiết bị như ở mục dưới.
+
+### Dùng bản ADB đã cài hoặc tải thủ công
 
 1. Tải bản **Mac** hoặc **Linux** tại [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) và giải nén. Nếu đã có Android Studio, cài **Android SDK Platform-Tools** từ SDK Manager.
 2. Bật **USB debugging** trên thiết bị Android mà bạn quản lý. Kết nối USB, mở khóa thiết bị và chấp nhận hộp thoại cấp quyền.
