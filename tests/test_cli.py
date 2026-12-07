@@ -34,6 +34,45 @@ class CliTests(unittest.TestCase):
         self.assertFalse(report["eligibility_verified"])
         self.assertEqual(report["items"][0]["phases"][0]["price_amount_micros"], "1990000")
 
+    def test_pro_and_ultra_reports_use_the_shared_validator(self):
+        for mode, prices in (("pro", ["0", "1990000"]), ("ultra", ["5990000"])):
+            with self.subTest(mode=mode):
+                sku = f"g1.example.{mode}"
+                result = run(mode, f"docs/sample-{mode}.json", "--sku", sku)
+
+                self.assertEqual(result.returncode, 0, result.stderr)
+                report = json.loads(result.stdout)
+                self.assertEqual(report["mode"], mode)
+                self.assertEqual(report["requested_skus"], [sku])
+                self.assertEqual(
+                    [phase["price_amount_micros"] for phase in report["items"][0]["phases"]],
+                    prices,
+                )
+                self.assertFalse(report["account_binding_verified"])
+                self.assertFalse(report["subscription_active_verified"])
+
+    def test_mode_rejects_a_report_for_the_other_plan(self):
+        for command, report_mode in (("pro", "ultra"), ("ultra", "pro")):
+            with self.subTest(command=command):
+                result = run(command, f"docs/sample-{report_mode}.json", "--sku", "g1.example")
+
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(f"requires a report marked {command!r}", result.stderr)
+                self.assertEqual(result.stdout, "")
+
+    def test_invalid_first_phase_does_not_promote_renewal(self):
+        report = json.loads((ROOT / "docs/sample-pro.json").read_text())
+        del report["items"][0]["phases"][0]["currency"]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "pro.json"
+            path.write_text(json.dumps(report))
+            result = run("pro", str(path), "--sku", "g1.example.pro")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        output = json.loads(result.stdout)
+        self.assertEqual(output["status"], "unusable_metadata")
+        self.assertEqual(output["items"], [])
+
     def test_malformed_report_has_actionable_error(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "report.json"
