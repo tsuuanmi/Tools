@@ -111,3 +111,32 @@ class CliTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 1)
         self.assertIn("ADB executable missing", result.stderr)
+
+    def test_play_store_diagnostics_distinguish_splash_from_process(self):
+        with tempfile.TemporaryDirectory() as directory:
+            adb = Path(directory) / "fake-adb"
+            adb.write_text(
+                "#!/usr/bin/env python3\n"
+                "import sys\n"
+                "args = sys.argv[1:]\n"
+                "if args == ['devices']:\n"
+                "    print('List of devices attached\\n127.0.0.1:26624\\tdevice')\n"
+                "elif args[-2:] == ['getprop', 'sys.boot_completed']:\n"
+                "    print('1')\n"
+                "elif args[-3:] == ['pm', 'path', 'com.android.vending']:\n"
+                "    print('package:/system/app/PlayStore.apk')\n"
+                "elif args[-2:] == ['pidof', 'com.android.vending']:\n"
+                "    sys.exit(1)\n"
+                "else:\n"
+                "    sys.exit(2)\n"
+            )
+            adb.chmod(0o755)
+            result = run("play-store", "--adb", str(adb))
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {
+            "android_boot_completed": True,
+            "play_store_installed": True,
+            "play_store_process_running": False,
+        })
+        self.assertNotIn("127.0.0.1:26624", result.stdout)

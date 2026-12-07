@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from tools_core.adb_status import device_counts
+from tools_core.adb_status import device_counts, play_store_status
 from tools_core.sku_report import sanitize_offers, validate_skus
 import google_ai_runtime
 
@@ -87,6 +87,9 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     devices = commands.add_parser("devices", help="summarize ADB transport states")
     devices.add_argument("--adb", metavar="PATH", help="ADB executable to use")
+    play_store = commands.add_parser("play-store", help="inspect Play Store startup without changing the device")
+    play_store.add_argument("--adb", metavar="PATH", help="ADB executable to use")
+    play_store.add_argument("--serial", help="select an online Android device")
     for command, description in (
         ("dashboard", "open the original Pro and Ultra dashboard"),
         ("check-offers", "run the original device offer inspection"),
@@ -107,6 +110,8 @@ def main() -> None:
     try:
         if args.command == "devices":
             result = device_counts(args.adb)
+        elif args.command == "play-store":
+            result = play_store_status(args.adb, args.serial)
         elif args.command in ("dashboard", "check-offers"):
             raise SystemExit(run_runtime(args.command, args.adb))
         else:

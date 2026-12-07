@@ -42,3 +42,5 @@ Sau khi kết nối MuMu qua ADB, cài phần runtime và mở dashboard với c
 ```
 
 Các bước checkout trong dashboard có thể phát sinh phí. Xem [hướng dẫn MuMu và phạm vi kiểm chứng](docs/RUNTIME.md) trước khi chạy với tài khoản thật.
+
+Nếu Play Store đứng ở màn hình logo, dùng `python main.py play-store --adb .tools/platform-tools/adb` để kiểm tra trạng thái khởi động và tiến trình. Xem cách đọc kết quả trong [hướng dẫn MuMu](docs/RUNTIME.md).
