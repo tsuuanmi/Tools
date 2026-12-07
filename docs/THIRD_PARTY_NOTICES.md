@@ -1,6 +1,6 @@
 # Third-party notices
 
-The offline SKU validator adapts code from [hoangsvit/google-ai](https://github.com/hoangsvit/google-ai). The source archive credits gylive as its upstream author and includes this MIT notice.
+The offline SKU validator and the code in `src/google_ai_runtime/` adapt material from [hoangsvit/google-ai](https://github.com/hoangsvit/google-ai). The source archive credits gylive as its upstream author and includes this MIT notice. The runtime bundle is from the provided `google-ai-main.zip` snapshot.
 
 MIT License
 

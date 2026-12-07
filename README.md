@@ -30,3 +30,15 @@ Setup dùng `uv` để tạo `.venv` và cài package. CLI hỗ trợ Python 3.1
 | `devices` | Kết nối ADB cục bộ |
 
 `main.py` là điểm chạy ở thư mục gốc. Logic dùng chung nằm trong `src/tools_core/`, JSON giả lập nằm trong `assets/` và kiểm thử nằm trong `tests/`. Xem [hướng dẫn cài đặt và vận hành](docs/USAGE.md) để biết cách cài ADB, định dạng JSON và cách đọc kết quả.
+
+## Kiểm tra trên MuMu
+
+Sau khi kết nối MuMu qua ADB, cài phần runtime và mở dashboard với các tab Pro và Ultra:
+
+```sh
+./setup.sh --with-runtime
+.venv/bin/python main.py check-offers --adb .tools/platform-tools/adb
+.venv/bin/python main.py dashboard --adb .tools/platform-tools/adb
+```
+
+Các bước checkout trong dashboard có thể phát sinh phí. Xem [hướng dẫn MuMu và phạm vi kiểm chứng](docs/RUNTIME.md) trước khi chạy với tài khoản thật.

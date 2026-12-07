@@ -2,12 +2,44 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 
 from tools_core.adb_status import device_counts
 from tools_core.sku_report import sanitize_offers, validate_skus
+import google_ai_runtime
 
 MAX_REPORT_BYTES = 1024 * 1024
+RUNTIME = Path(google_ai_runtime.__file__).resolve().parent
+
+
+def run_runtime(command: str, adb_path: str | None) -> int:
+    try:
+        import frida  # noqa: F401
+        import textual  # noqa: F401
+    except ImportError as exc:
+        raise ValueError("Install runtime dependencies with ./setup.sh --with-runtime") from exc
+
+    adb = adb_path or os.environ.get("ADB_PATH")
+    if adb is None:
+        bundled = Path(__file__).resolve().parent / ".tools/platform-tools/adb"
+        if bundled.is_file():
+            adb = str(bundled)
+    environment = os.environ.copy()
+    if adb:
+        path = Path(adb).expanduser().resolve()
+        if not path.is_file() or not os.access(path, os.X_OK):
+            raise ValueError("ADB executable missing. Check --adb or ADB_PATH.")
+        environment["ADB_PATH"] = str(path)
+    script = "tui.py" if command == "dashboard" else "macos_runner.py"
+    arguments = [] if command == "dashboard" else ["--step", "1"]
+    return subprocess.call(
+        [sys.executable, str(RUNTIME / script), *arguments],
+        cwd=RUNTIME,
+        env=environment,
+    )
 
 
 def read_report(path: Path, skus: list[str], *, mode: str | None = None) -> dict:
@@ -55,6 +87,12 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     devices = commands.add_parser("devices", help="summarize ADB transport states")
     devices.add_argument("--adb", metavar="PATH", help="ADB executable to use")
+    for command, description in (
+        ("dashboard", "open the original Pro and Ultra dashboard"),
+        ("check-offers", "run the original device offer inspection"),
+    ):
+        runtime = commands.add_parser(command, help=description)
+        runtime.add_argument("--adb", metavar="PATH", help="ADB executable to use")
 
     for command, help_text in (
         ("pro", "review a Google AI Pro report offline"),
@@ -69,6 +107,8 @@ def main() -> None:
     try:
         if args.command == "devices":
             result = device_counts(args.adb)
+        elif args.command in ("dashboard", "check-offers"):
+            raise SystemExit(run_runtime(args.command, args.adb))
         else:
             mode = None if args.command == "offers" else args.command
             result = read_report(args.report, args.sku, mode=mode)

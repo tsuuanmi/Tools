@@ -3,7 +3,7 @@ set -eu
 
 usage() {
     cat <<'HELP'
-Usage: ./setup.sh [--with-adb]
+Usage: ./setup.sh [--with-adb] [--with-runtime]
 
 Create .venv and install the Python package. Set TOOLS_PYTHON to choose
 the Python version for a new environment (default: 3.12).
@@ -11,19 +11,20 @@ the Python version for a new environment (default: 3.12).
 Use --with-adb after accepting the Android SDK terms at
 https://developer.android.com/tools/releases/platform-tools to also
 install Android SDK Platform-Tools inside this checkout.
+Use --with-runtime to install the pinned Frida and Textual dependencies.
 HELP
 }
 
-case "${1:-}" in
-    --help|-h) usage; exit 0 ;;
-    --with-adb) with_adb=true ;;
-    '') with_adb=false ;;
-    *) usage >&2; exit 2 ;;
-esac
-if [ "$#" -gt 1 ]; then
-    usage >&2
-    exit 2
-fi
+with_adb=false
+with_runtime=false
+for option in "$@"; do
+    case "$option" in
+        --help|-h) usage; exit 0 ;;
+        --with-adb) with_adb=true ;;
+        --with-runtime) with_runtime=true ;;
+        *) usage >&2; exit 2 ;;
+    esac
+done
 
 case "$(uname -s)" in
     Darwin) platform=darwin ;;
@@ -81,6 +82,9 @@ if [ ! -x "$venv_python" ]; then
     "$uv" venv --python "${TOOLS_PYTHON:-3.12}" .venv
 fi
 "$uv" pip install --python "$venv_python" -e .
+if [ "$with_runtime" = true ]; then
+    "$uv" pip install --python "$venv_python" 'frida==16.5.9' 'textual==8.2.8'
+fi
 
 if [ "$with_adb" = true ]; then
     if [ ! -x "$adb_dir/adb" ]; then
