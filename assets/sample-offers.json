@@ -1,0 +1,15 @@
+[
+  {
+    "sku": "g1.example",
+    "base_plan_id": "example-monthly",
+    "offer_id": "",
+    "phases": [
+      {
+        "price_amount_micros": "1990000",
+        "currency": "USD",
+        "billing_period": "P1M",
+        "recurrence_mode": 1
+      }
+    ]
+  }
+]

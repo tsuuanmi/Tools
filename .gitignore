@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+dist/
+.tools/
+src/google_ai_runtime/logs/
+src/google_ai_runtime/ultra0-report/
+src/google_ai_runtime/multiline-ultra-report/
+src/google_ai_runtime/accounts.txt
